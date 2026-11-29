@@ -176,7 +176,7 @@ h1 {
 .santa {
   position: absolute;
   z-index: 3;
-  top: 550px;
+  top: 500px;
   left: 61.7%;
   width: min(250px, 28vw);
   height: auto;
