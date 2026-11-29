@@ -50,6 +50,47 @@ main {
   z-index: 1;
 }
 
+main > * {
+  position: relative;
+  z-index: 1;
+}
+
+main::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -35px;
+  left: 50%;
+  width: min(460px, 92vw);
+  height: 28px;
+  border-bottom: 2px solid #7b9b62;
+  border-radius: 0 0 50% 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+main::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -34px;
+  left: 50%;
+  width: min(460px, 92vw);
+  height: 28px;
+  background:
+    radial-gradient(circle at 7% 48%, #ffdf79 0 4px, transparent 5px),
+    radial-gradient(circle at 22% 76%, #f26a54 0 4px, transparent 5px),
+    radial-gradient(circle at 37% 94%, #7be0a1 0 4px, transparent 5px),
+    radial-gradient(circle at 52% 100%, #ffdf79 0 4px, transparent 5px),
+    radial-gradient(circle at 67% 92%, #f26a54 0 4px, transparent 5px),
+    radial-gradient(circle at 82% 73%, #7be0a1 0 4px, transparent 5px),
+    radial-gradient(circle at 96% 45%, #ffdf79 0 4px, transparent 5px);
+  filter: drop-shadow(0 0 5px #ffe9a8);
+  animation: garland-glow 2.4s ease-in-out infinite alternate;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 h1 {
   margin-bottom: 10px;
   font-size: clamp(2rem, 6vw, 3.5rem);
@@ -156,9 +197,21 @@ h1 {
   }
 }
 
+@keyframes garland-glow {
+  from {
+    opacity: 0.65;
+    filter: drop-shadow(0 0 3px #ffe9a8);
+  }
+
+  to {
+    opacity: 1;
+    filter: drop-shadow(0 0 9px #ffe9a8);
+  }
+}
+
 @media (max-width: 420px) {
   body {
-    padding: 32px 16px;
+    padding: 40px 16px 32px;
   }
 
   .intro {
