@@ -13,6 +13,7 @@
 }
 
 body {
+  isolation: isolate;
   min-height: 100vh;
   margin: 0;
   padding: 30px 18px;
@@ -48,11 +49,11 @@ body::before {
   z-index: 0;
   inset: -20%;
   pointer-events: none;
-  opacity: 0.45;
+  opacity: 0.85;
   background:
-    radial-gradient(ellipse at 25% 40%, #31b77b55 0, transparent 35%),
-    radial-gradient(ellipse at 70% 35%, #38b9a455 0, transparent 38%),
-    radial-gradient(ellipse at 50% 65%, #83b84a33 0, transparent 32%);
+    radial-gradient(ellipse at 25% 40%, #3bffae88 0, transparent 35%),
+    radial-gradient(ellipse at 70% 35%, #38f0d488 0, transparent 38%),
+    radial-gradient(ellipse at 50% 65%, #b6ff5c66 0, transparent 32%);
   filter: blur(45px);
   animation: aurora-drift 18s ease-in-out infinite alternate;
 }
