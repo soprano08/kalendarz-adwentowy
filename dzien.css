@@ -58,6 +58,32 @@ body::before {
   animation: aurora-drift 18s ease-in-out infinite alternate;
 }
 
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 8% 18%, #fff8d9 0 1px, transparent 2px),
+    radial-gradient(circle at 17% 37%, #d9fff0 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 29% 12%, #fff8d9 0 1px, transparent 2px),
+    radial-gradient(circle at 39% 30%, #d9fff0 0 1px, transparent 2px),
+    radial-gradient(circle at 52% 15%, #fff8d9 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 63% 36%, #d9fff0 0 1px, transparent 2px),
+    radial-gradient(circle at 73% 17%, #fff8d9 0 1px, transparent 2px),
+    radial-gradient(circle at 85% 32%, #d9fff0 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 94% 12%, #fff8d9 0 1px, transparent 2px);
+  animation: stars-twinkle 3.5s ease-in-out infinite alternate;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 94%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 94%);
+}
+
+body.festive::after {
+  opacity: 0.8;
+}
+
 @keyframes aurora-drift {
   from {
     transform: translate3d(-3%, -2%, 0) scale(1);
@@ -65,6 +91,16 @@ body::before {
 
   to {
     transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}
+
+@keyframes stars-twinkle {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 0.95;
   }
 }
 
@@ -99,6 +135,47 @@ body.festive #snow {
 
 body.festive #snowGround {
   opacity: 1;
+}
+
+#snowGround::after {
+  content: "";
+  position: fixed;
+  z-index: 2;
+  top: 10%;
+  left: -18%;
+  width: 150px;
+  height: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #fff8d9 65%, #b9ffe8, transparent);
+  box-shadow: 0 0 10px 2px #b9ffe888;
+  transform: rotate(-25deg);
+}
+
+body.festive #snowGround::after {
+  animation: shooting-star 9s ease-in-out infinite;
+}
+
+@keyframes shooting-star {
+  0%, 68% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-25deg);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  82% {
+    opacity: 0;
+    transform: translate3d(120vw, 55vh, 0) rotate(-25deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(120vw, 55vh, 0) rotate(-25deg);
+  }
 }
 
 .intro-screen {
