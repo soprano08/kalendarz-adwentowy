@@ -79,10 +79,12 @@ h1 {
   overflow: hidden;
   border: 2px solid #f4d58d;
   border-radius: 14px;
-  color: #fff;
+  color: #ffe8b0;
   background: #b3313b;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 2rem;
-  font-weight: bold;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #76212a;
   text-decoration: none;
   box-shadow: 0 5px 0 #76212a;
   transition:
@@ -97,6 +99,7 @@ h1 {
   top: 6px;
   right: 9px;
   color: #f8dc9c;
+  font-family: Arial, sans-serif;
   font-size: 0.9rem;
   opacity: 0.8;
   transition: transform 180ms ease, opacity 180ms ease;
