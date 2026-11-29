@@ -503,46 +503,63 @@ body.festive .back-link {
 }
 
 @media (max-width: 480px) {
+  body {
+    min-height: 100svh;
+    padding: 18px 12px;
+  }
+
   .intro-screen {
     padding: 40px 24px 28px;
   }
 
   .festive-scene {
-    min-height: max(650px, calc(100vh - 60px));
+    min-height: max(700px, calc(100svh - 36px));
   }
 
   .sleigh {
     top: 0;
-    left: 4%;
-    width: 65vw;
+    left: 2%;
+    width: 64vw;
   }
 
   .santa {
     top: 290px;
+    right: 2%;
     left: auto;
-    right: 0;
     width: 30vw;
   }
 
   .tree {
     left: 0;
-    bottom: 45px;
-    width: 55vw;
+    bottom: 28px;
+    width: 46vw;
   }
 
   .second-gift {
-    left: 43%;
-    bottom: 45px;
-    width: 100px;
-    height: 100px;
+    left: 62%;
+    bottom: 24px;
+    width: 90px;
+    height: 90px;
   }
 
   .scene-title {
-    top: 85px;
+    top: 80px;
+    width: 94%;
   }
 
   .reward {
-    bottom: 60px;
+    bottom: 135px;
+    width: min(320px, 92%);
+    padding: 16px 18px;
+  }
+
+  .back-link {
+    right: 12px;
+    bottom: 10px;
+  }
+
+  #snowGround {
+    height: 100px;
   }
 }
 
