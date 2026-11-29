@@ -92,23 +92,38 @@
     let width = 0;
     let height = 0;
     let snowStarted = false;
+    let blizzardTimer;
 
     function resizeSnow() {
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
+
       canvas.width = width * pixelRatio;
       canvas.height = height * pixelRatio;
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-      const count = Math.min(140, Math.floor(width / 8));
+      const blizzard = document.body.classList.contains("blizzard");
+      const count = Math.min(
+        blizzard ? 280 : 140,
+        Math.floor(width / (blizzard ? 4 : 8))
+      );
+
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 2.2 + 0.7,
-        speed: Math.random() * 0.8 + 0.35,
-        drift: Math.random() * 0.6 - 0.3,
-        opacity: Math.random() * 0.55 + 0.2
+        radius: blizzard
+          ? Math.random() * 2.5 + 1.2
+          : Math.random() * 2.2 + 0.7,
+        speed: blizzard
+          ? Math.random() * 2.6 + 1.8
+          : Math.random() * 0.8 + 0.35,
+        drift: blizzard
+          ? Math.random() * 1.8 - 0.9
+          : Math.random() * 0.6 - 0.3,
+        opacity: blizzard
+          ? Math.random() * 0.45 + 0.45
+          : Math.random() * 0.55 + 0.2
       }));
     }
 
@@ -160,6 +175,14 @@
       secondGift.disabled = true;
       sceneHint.textContent = "Twoja niespodzianka";
       reward.classList.add("visible");
+
+      document.body.classList.add("blizzard");
+      resizeSnow();
+
+      blizzardTimer = window.setTimeout(() => {
+        document.body.classList.remove("blizzard");
+        resizeSnow();
+      }, 5000);
     });
   </script>
 </body>
