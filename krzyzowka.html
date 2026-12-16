@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Przykładowa krzyżówka</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 16px;
+      font-family: system-ui, sans-serif;
+      color: #243044;
+      background: linear-gradient(145deg, #f8f2ff, #eef7ff);
+    }
+
+    main { width: min(940px, 100%); margin: auto; }
+    header { text-align: center; margin-bottom: 26px; }
+    h1 { margin: 0 0 8px; font-size: clamp(2rem, 5vw, 3rem); }
+    header p { margin: 0; color: #667085; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: #ffffffec;
+      border: 1px solid #e6e3ef;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 12px 35px #35245c12;
+    }
+
+    h2 { margin: 0 0 14px; font-size: 1.2rem; }
+    .grid-wrap { overflow: auto; padding: 4px; }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(30px, 42px));
+      grid-template-rows: repeat(9, minmax(30px, 42px));
+      gap: 3px;
+      width: max-content;
+      margin: auto;
+    }
+
+    .cell {
+      position: relative;
+      width: clamp(30px, 8vw, 42px);
+      height: clamp(30px, 8vw, 42px);
+      border-radius: 7px;
+    }
+
+    .block { background: #30394a; }
+
+    .cell input {
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid #d5d9e2;
+      border-radius: 7px;
+      background: white;
+      text-align: center;
+      text-transform: uppercase;
+      font: 700 1.15rem system-ui;
+      color: #243044;
+      outline: none;
+      padding: 0;
+    }
+
+    .cell input:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px #8b5cf633;
+    }
+
+    .cell input.correct {
+      background: #d9f8e6;
+      border-color: #32a66a;
+      color: #17683f;
+    }
+
+    .number {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      z-index: 2;
+      font-size: 9px;
+      line-height: 1;
+      color: #667085;
+      pointer-events: none;
+    }
+
+    .clues { display: grid; gap: 15px; }
+    .clue-group h3 { margin: 0 0 7px; font-size: .95rem; color: #5737a5; }
+    .clue { display: flex; gap: 9px; margin: 7px 0; align-items: flex-start; }
+    .clue b { min-width: 20px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font: 650 .95rem system-ui;
+      cursor: pointer;
+    }
+
+    #check { color: white; background: #7650d8; }
+    #clear { color: #344054; background: #eef0f5; }
+    #message { min-height: 1.5em; margin: 13px 0 0; font-weight: 650; }
+    .hint { margin: 13px 0 0; color: #667085; font-size: .85rem; }
+
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      .card { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Mała krzyżówka</h1>
+      <p>Wpisz odpowiedzi — poprawne hasła zaświecą się na zielono.</p>
+    </header>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Plansza</h2>
+        <div class="grid-wrap"><div id="grid"></div></div>
+
+        <div class="actions">
+          <button id="check" type="button">Sprawdź krzyżówkę</button>
+          <button id="clear" type="button">Wyczyść pola</button>
+        </div>
+
+        <p id="message" aria-live="polite"></p>
+        <p class="hint">Wpisz po jednej literze w każde pole.</p>
+      </section>
+
+      <section class="card">
+        <h2>Pytania</h2>
+
+        <div class="clues">
+          <div class="clue-group">
+            <h3>Poziomo</h3>
+            <div class="clue"><b>1.</b><span>Biały puch spadający zimą z nieba (5)</span></div>
+            <div class="clue"><b>3.</b><span>Grudniowe święto z choinką i prezentami (7)</span></div>
+            <div class="clue"><b>5.</b><span>Napój z torebki, często z cytryną (7)</span></div>
+          </div>
+
+          <div class="clue-group">
+            <h3>Pionowo</h3>
+            <div class="clue"><b>2.</b><span>Zielone drzewko ubierane na święta (7)</span></div>
+            <div class="clue"><b>4.</b><span>Świeci na niebie i zdobi czubek choinki (7)</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // # oznacza czarne pole, kropka oznacza pole na literę.
+    const pattern = [
+      ".........",
+      "..#...#..",
+      "..#...#..",
+      "..#...#..",
+      ".........",
+      "..#...#..",
+      "..#...#..",
+      "..#...#..",
+      "........."
+    ];
+
+    const words = [
+      { number: 1, row: 0, col: 0, dir: "across", answer: "SNIEG" },
+      { number: 2, row: 0, col: 3, dir: "down", answer: "CHOINKA" },
+      { number: 3, row: 4, col: 0, dir: "across", answer: "WIGILIA" },
+      { number: 4, row: 4, col: 5, dir: "down", answer: "GWIAZDA" },
+      { number: 5, row: 8, col: 0, dir: "across", answer: "HERBATA" }
+    ];
+
+    const grid = document.getElementById("grid");
+    const cells = new Map();
+    const key = (row, col) => `${row},${col}`;
+
+    pattern.forEach((line, row) => {
+      [...line].forEach((char, col) => {
+        const box = document.createElement("div");
+        box.className = `cell ${char === "#" ? "block" : ""}`;
+
+        if (char !== "#") {
+          const input = document.createElement("input");
+          input.maxLength = 1;
+          input.autocomplete = "off";
+          input.setAttribute("aria-label", `Wiersz ${row + 1}, kolumna ${col + 1}`);
+          input.dataset.row = row;
+          input.dataset.col = col;
+
+          input.addEventListener("input", () => {
+            input.value = [...input.value].slice(-1)[0]?.toLocaleUpperCase("pl-PL") || "";
+            input.classList.remove("correct");
+            document.getElementById("message").textContent = "";
+            if (input.value) moveToNextCell(input);
+          });
+
+          input.addEventListener("keydown", event => {
+            if (event.key.startsWith("Arrow")) {
+              event.preventDefault();
+              const moves = {
+                ArrowUp: [-1, 0],
+                ArrowDown: [1, 0],
+                ArrowLeft: [0, -1],
+                ArrowRight: [0, 1]
+              };
+              moveBy(input, ...moves[event.key]);
+            }
+          });
+
+          box.append(input);
+          cells.set(key(row, col), input);
+        }
+
+        grid.append(box);
+      });
+    });
+
+    function moveBy(input, rowStep, colStep) {
+      let row = Number(input.dataset.row) + rowStep;
+      let col = Number(input.dataset.col) + colStep;
+
+      while (row >= 0 && row < 9 && col >= 0 && col < 9) {
+        const next = cells.get(key(row, col));
+        if (next) {
+          next.focus();
+          return;
+        }
+        row += rowStep;
+        col += colStep;
+      }
+    }
+
+    function moveToNextCell(input) {
+      const row = Number(input.dataset.row);
+      const col = Number(input.dataset.col);
+
+      const word = words.find(w =>
+        w.dir === "across" && row === w.row &&
+        col >= w.col && col < w.col + w.answer.length
+      ) || words.find(w =>
+        w.dir === "down" && col === w.col &&
+        row >= w.row && row < w.row + w.answer.length
+      );
+
+      if (word) {
+        const nextRow = row + (word.dir === "down" ? 1 : 0);
+        const nextCol = col + (word.dir === "across" ? 1 : 0);
+        cells.get(key(nextRow, nextCol))?.focus();
+      }
+    }
+
+    words.forEach(word => {
+      const input = cells.get(key(word.row, word.col));
+      const number = document.createElement("span");
+      number.className = "number";
+      number.textContent = word.number;
+      input.parentElement.append(number);
+    });
+
+    document.getElementById("check").addEventListener("click", () => {
+      let solved = 0;
+
+      words.forEach(word => {
+        let correct = true;
+
+        [...word.answer].forEach((letter, index) => {
+          const row = word.row + (word.dir === "down" ? index : 0);
+          const col = word.col + (word.dir === "across" ? index : 0);
+          const input = cells.get(key(row, col));
+
+          if (!input || input.value !== letter) correct = false;
+        });
+
+        if (correct) {
+          solved++;
+
+          [...word.answer].forEach((_, index) => {
+            const row = word.row + (word.dir === "down" ? index : 0);
+            const col = word.col + (word.dir === "across" ? index : 0);
+            cells.get(key(row, col))?.classList.add("correct");
+          });
+        }
+      });
+
+      const message = document.getElementById("message");
+      message.textContent = solved === words.length
+        ? "Brawo! Rozwiązano całą krzyżówkę! 🎉"
+        : `Poprawne hasła: ${solved} z ${words.length}. Spróbuj dalej!`;
+      message.style.color = solved === words.length ? "#17683f" : "#5737a5";
+    });
+
+    document.getElementById("clear").addEventListener("click", () => {
+      cells.forEach(input => {
+        input.value = "";
+        input.classList.remove("correct");
+      });
+      document.getElementById("message").textContent = "";
+    });
+  </script>
+</body>
+</html>
