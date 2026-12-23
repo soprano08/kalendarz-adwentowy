@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Świąteczna wykreślanka</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 15px;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    background: linear-gradient(135deg, #123c32, #0b241e);
+    text-align: center;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #d6e5d9;
+    margin-bottom: 30px;
+}
+
+.game {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 25px 15px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+}
+
+.instructions {
+    color: #e4eee6;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 4px;
+    max-width: 530px;
+    margin: 0 auto 25px;
+    user-select: none;
+    touch-action: none;
+}
+
+.cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e9eee5;
+    color: #173c30;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: clamp(11px, 2.8vw, 19px);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.cell.selected {
+    background: #e8c66c;
+    color: #173c30;
+}
+
+.cell.found {
+    background: #77bd88;
+    color: #10351f;
+}
+
+.words-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    margin: 15px 0;
+}
+
+.words {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    max-width: 600px;
+    margin: auto;
+}
+
+.word {
+    background: rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 8px 15px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.word.done {
+    text-decoration: line-through;
+    background: #397c4c;
+    color: #d4f1d9;
+}
+
+.progress {
+    margin-top: 25px;
+    font-size: 15px;
+    color: #e7d28f;
+    font-weight: 600;
+}
+
+.progress-bar {
+    height: 9px;
+    max-width: 400px;
+    background: rgba(255,255,255,0.15);
+    margin: 12px auto;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #e8c66c;
+    transition: width 0.3s;
+}
+
+#success {
+    display: none;
+    margin-top: 25px;
+    padding: 20px;
+    background: rgba(92,170,109,0.2);
+    border-radius: 15px;
+    border: 1px solid #77bd88;
+}
+
+#success h2 {
+    font-family: 'Playfair Display', serif;
+    color: #e8d18c;
+}
+
+button {
+    border: none;
+    background: #e8c66c;
+    color: #173c30;
+    font-family: inherit;
+    font-weight: 700;
+    padding: 11px 22px;
+    border-radius: 25px;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+@media(max-width: 450px) {
+    body { padding: 25px 8px; }
+    h1 { font-size: 29px; }
+    .game { padding: 18px 8px; }
+    .grid { gap: 2px; }
+    .cell { border-radius: 3px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎄 Świąteczna wykreślanka</h1>
+    <p class="subtitle">Znajdź wszystkie ukryte słowa!</p>
+
+    <div class="game">
+
+        <p class="instructions">
+            Przeciągaj palcem lub myszką po literach,
+            aby zaznaczyć ukryte słowo.
+            Słowa mogą być ułożone poziomo, pionowo i po skosie.
+        </p>
+
+        <div class="grid" id="grid"></div>
+
+        <div class="words-title">Znajdź te słowa:</div>
+
+        <div class="words" id="words"></div>
+
+        <div class="progress">
+            Znalezione: <span id="counter">0/10</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <div id="success">
+            <h2>🎅 Brawo!</h2>
+            <p>Udało Ci się odnaleźć wszystkie słowa!</p>
+            <p>Gratulacje, świąteczna mistrzyni! ❤️</p>
+        </div>
+
+        <button onclick="location.reload()">Zagraj ponownie</button>
+
+    </div>
+</div>
+
+<script>
+const SIZE = 12;
+
+const wordList = [
+    "SWIETA",
+    "PREZENT",
+    "CHOINKA",
+    "GWIAZDA",
+    "MIKOLAJ",
+    "RENIFER",
+    "BOMBKA",
+    "PIERNIK",
+    "KOLEDY",
+    "SANKI"
+];
+
+const directions = [
+    [0,1], [1,0], [0,-1], [-1,0],
+    [1,1], [1,-1], [-1,1], [-1,-1]
+];
+
+let board;
+let found = new Set();
+let selecting = false;
+let startCell = null;
+let endCell = null;
+let selectedCells = [];
+let solutionCells = new Set();
+
+function createBoard() {
+    board = Array.from({length: SIZE}, () =>
+        Array(SIZE).fill("")
+    );
+
+    wordList.forEach(word => {
+        let placed = false;
+        let attempts = 0;
+
+        while (!placed && attempts < 1000) {
+            attempts++;
+
+            const [dr, dc] =
+                directions[Math.floor(Math.random() * directions.length)];
+
+            const r = Math.floor(Math.random() * SIZE);
+            const c = Math.floor(Math.random() * SIZE);
+
+            const endR = r + dr * (word.length - 1);
+            const endC = c + dc * (word.length - 1);
+
+            if (
+                endR < 0 || endR >= SIZE ||
+                endC < 0 || endC >= SIZE
+            ) continue;
+
+            let canPlace = true;
+
+            for (let i = 0; i < word.length; i++) {
+                const letter = board[r + dr*i][c + dc*i];
+
+                if (letter !== "" && letter !== word[i]) {
+                    canPlace = false;
+                    break;
+                }
+            }
+
+            if (canPlace) {
+                for (let i = 0; i < word.length; i++) {
+                    const rr = r + dr*i;
+                    const cc = c + dc*i;
+
+                    board[rr][cc] = word[i];
+                    solutionCells.add(`${rr}-${cc}`);
+                }
+
+                placed = true;
+            }
+        }
+
+        if (!placed) {
+            throw new Error("Nie udało się ułożyć słowa: " + word);
+        }
+    });
+
+    for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+            if (board[r][c] === "") {
+                board[r][c] =
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)];
+            }
+        }
+    }
+}
+
+function render() {
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+
+    for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+            cell.textContent = board[r][c];
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+
+            grid.appendChild(cell);
+        }
+    }
+
+    const words = document.getElementById("words");
+    words.innerHTML = "";
+
+    wordList.forEach(word => {
+        const el = document.createElement("div");
+        el.className = "word";
+        el.id = "word-" + word;
+        el.textContent = word;
+        words.appendChild(el);
+    });
+}
+
+function getCell(row, col) {
+    return document.querySelector(
+        `.cell[data-row="${row}"][data-col="${col}"]`
+    );
+}
+
+function clearSelection() {
+    document.querySelectorAll(".cell.selected")
+        .forEach(cell => cell.classList.remove("selected"));
+}
+
+function getPath(start, end) {
+    if (!start || !end) return [];
+
+    const dr = end.row - start.row;
+    const dc = end.col - start.col;
+
+    if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) {
+        return [];
+    }
+
+    const steps = Math.max(Math.abs(dr), Math.abs(dc));
+
+    if (steps === 0) {
+        return [start];
+    }
+
+    const stepR = Math.sign(dr);
+    const stepC = Math.sign(dc);
+
+    const path = [];
+
+    for (let i = 0; i <= steps; i++) {
+        path.push({
+            row: start.row + stepR*i,
+            col: start.col + stepC*i
+        });
+    }
+
+    return path;
+}
+
+function updateSelection() {
+    clearSelection();
+
+    selectedCells = getPath(startCell, endCell);
+
+    selectedCells.forEach(pos => {
+        const cell = getCell(pos.row, pos.col);
+        if (cell && !cell.classList.contains("found")) {
+            cell.classList.add("selected");
+        }
+    });
+}
+
+const grid = document.getElementById("grid");
+
+grid.addEventListener("pointerdown", e => {
+    const cell = e.target.closest(".cell");
+    if (!cell) return;
+
+    selecting = true;
+
+    startCell = {
+        row: Number(cell.dataset.row),
+        col: Number(cell.dataset.col)
+    };
+
+    endCell = startCell;
+    updateSelection();
+
+    e.preventDefault();
+});
+
+grid.addEventListener("pointermove", e => {
+    if (!selecting) return;
+
+    const cell = document.elementFromPoint(e.clientX, e.clientY)
+        ?.closest(".cell");
+
+    if (!cell || !grid.contains(cell)) return;
+
+    endCell = {
+        row: Number(cell.dataset.row),
+        col: Number(cell.dataset.col)
+    };
+
+    updateSelection();
+});
+
+document.addEventListener("pointerup", () => {
+    if (!selecting) return;
+
+    selecting = false;
+
+    const selectedWord = selectedCells
+        .map(pos => board[pos.row][pos.col])
+        .join("");
+
+    const reversedWord = selectedWord.split("").reverse().join("");
+
+    const word = wordList.find(w =>
+        !found.has(w) &&
+        (w === selectedWord || w === reversedWord)
+    );
+
+    if (word) {
+        found.add(word);
+
+        selectedCells.forEach(pos => {
+            const cell = getCell(pos.row, pos.col);
+            if (cell) {
+                cell.classList.remove("selected");
+                cell.classList.add("found");
+            }
+        });
+
+        document.getElementById("word-" + word)
+            .classList.add("done");
+
+        updateProgress();
+    } else {
+        clearSelection();
+    }
+
+    startCell = null;
+    endCell = null;
+    selectedCells = [];
+});
+
+function updateProgress() {
+    const count = found.size;
+    const total = wordList.length;
+
+    document.getElementById("counter").textContent =
+        `${count}/${total}`;
+
+    document.getElementById("progress").style.width =
+        `${count / total * 100}%`;
+
+    if (count === total) {
+        document.getElementById("success").style.display = "block";
+    }
+}
+
+createBoard();
+render();
+</script>
+
+</body>
+</html>
