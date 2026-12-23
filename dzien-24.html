@@ -56,6 +56,7 @@
         <path d="M50 88h100v14H50z" fill="#3c7053"/>
         <path d="M91 88h18v84H91z" fill="#d8bd83"/>
         <path d="M94 88h12v84H94z" fill="#f0d89b"/>
+
         <g class="lid">
           <path d="M40 72h120v23H40z" fill="#497b5e"/>
           <path d="M91 72h18v23H91z" fill="#f0d89b"/>
@@ -88,6 +89,8 @@
     const canvas = document.querySelector("#snow");
     const ctx = canvas.getContext("2d");
 
+    const crosswordUrl = "https://soprano08.github.io/kalendarz-adwentowy/krzyzowka.html";
+
     let flakes = [];
     let width = 0;
     let height = 0;
@@ -96,14 +99,17 @@
 
     function resizeSnow() {
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
       width = window.innerWidth;
       height = window.innerHeight;
 
       canvas.width = width * pixelRatio;
       canvas.height = height * pixelRatio;
+
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
       const blizzard = document.body.classList.contains("blizzard");
+
       const count = Math.min(
         blizzard ? 280 : 140,
         Math.floor(width / (blizzard ? 4 : 8))
@@ -154,6 +160,7 @@
     firstGift.addEventListener("click", () => {
       document.body.classList.add("festive");
       introScreen.classList.add("leaving");
+
       music.play().catch(() => {});
 
       if (!snowStarted) {
@@ -166,13 +173,19 @@
       window.setTimeout(() => {
         introScreen.hidden = true;
         festiveScene.hidden = false;
-        requestAnimationFrame(() => festiveScene.classList.add("visible"));
+
+        requestAnimationFrame(() => {
+          festiveScene.classList.add("visible");
+        });
       }, 350);
     });
+
+    // DRUGI PREZENT – PRZEJŚCIE DO KRZYŻÓWKI
 
     secondGift.addEventListener("click", () => {
       secondGift.classList.add("open");
       secondGift.disabled = true;
+
       sceneHint.textContent = "Twoja niespodzianka";
       reward.classList.add("visible");
 
@@ -183,8 +196,14 @@
         document.body.classList.remove("blizzard");
         resizeSnow();
       }, 5000);
+
+      // Po otwarciu prezentu przejście na stronę krzyżówki
+      window.setTimeout(() => {
+        window.location.href = crosswordUrl;
+      }, 900);
     });
   </script>
+
   <script src="blokada.js" defer></script>
 </body>
 </html>
