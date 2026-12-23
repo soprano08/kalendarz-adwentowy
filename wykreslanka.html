@@ -16,15 +16,15 @@
 body {
     margin: 0;
     min-height: 100vh;
-    padding: 35px 15px;
+    padding: 35px 12px;
     font-family: 'Poppins', sans-serif;
-    color: #fff;
+    color: white;
     background: linear-gradient(135deg, #123c32, #0b241e);
     text-align: center;
 }
 
 .container {
-    max-width: 850px;
+    max-width: 900px;
     margin: auto;
 }
 
@@ -50,14 +50,15 @@ h1 {
 .instructions {
     color: #e4eee6;
     font-size: 14px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(15, 1fr);
     gap: 4px;
-    max-width: 530px;
+    width: 100%;
+    max-width: 680px;
     margin: 0 auto 25px;
     user-select: none;
     touch-action: none;
@@ -72,7 +73,7 @@ h1 {
     color: #173c30;
     border-radius: 5px;
     font-weight: 700;
-    font-size: clamp(11px, 2.8vw, 19px);
+    font-size: clamp(12px, 2.5vw, 21px);
     cursor: pointer;
     transition: background 0.15s;
 }
@@ -87,45 +88,16 @@ h1 {
     color: #10351f;
 }
 
-.words-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 23px;
-    margin: 15px 0;
-}
-
-.words {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    max-width: 600px;
-    margin: auto;
-}
-
-.word {
-    background: rgba(255,255,255,0.12);
-    border-radius: 20px;
-    padding: 8px 15px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.word.done {
-    text-decoration: line-through;
-    background: #397c4c;
-    color: #d4f1d9;
-}
-
 .progress {
-    margin-top: 25px;
-    font-size: 15px;
+    margin-top: 20px;
+    font-size: 18px;
     color: #e7d28f;
     font-weight: 600;
 }
 
 .progress-bar {
-    height: 9px;
-    max-width: 400px;
+    height: 10px;
+    max-width: 420px;
     background: rgba(255,255,255,0.15);
     margin: 12px auto;
     border-radius: 20px;
@@ -165,12 +137,27 @@ button {
     margin-top: 12px;
 }
 
-@media(max-width: 450px) {
-    body { padding: 25px 8px; }
-    h1 { font-size: 29px; }
-    .game { padding: 18px 8px; }
-    .grid { gap: 2px; }
-    .cell { border-radius: 3px; }
+@media(max-width: 500px) {
+    body {
+        padding: 22px 5px;
+    }
+
+    h1 {
+        font-size: 29px;
+    }
+
+    .game {
+        padding: 18px 5px;
+    }
+
+    .grid {
+        gap: 2px;
+    }
+
+    .cell {
+        font-size: clamp(10px, 3.2vw, 16px);
+        border-radius: 3px;
+    }
 }
 </style>
 </head>
@@ -185,19 +172,15 @@ button {
     <div class="game">
 
         <p class="instructions">
-            Przeciągaj palcem lub myszką po literach,
-            aby zaznaczyć ukryte słowo.
-            Słowa mogą być ułożone poziomo, pionowo i po skosie.
+            Przeciągaj myszką lub palcem po literach,
+            aby odnaleźć ukryte słowa.
+            Mogą być ułożone poziomo, pionowo i po skosie.
         </p>
 
         <div class="grid" id="grid"></div>
 
-        <div class="words-title">Znajdź te słowa:</div>
-
-        <div class="words" id="words"></div>
-
         <div class="progress">
-            Znalezione: <span id="counter">0/10</span>
+            Znalezione słowa: <span id="counter">0/12</span>
         </div>
 
         <div class="progress-bar">
@@ -206,7 +189,7 @@ button {
 
         <div id="success">
             <h2>🎅 Brawo!</h2>
-            <p>Udało Ci się odnaleźć wszystkie słowa!</p>
+            <p>Udało Ci się odnaleźć wszystkie 12 słów!</p>
             <p>Gratulacje, świąteczna mistrzyni! ❤️</p>
         </div>
 
@@ -216,19 +199,21 @@ button {
 </div>
 
 <script>
-const SIZE = 12;
+const SIZE = 15;
 
 const wordList = [
-    "SWIETA",
-    "PREZENT",
-    "CHOINKA",
-    "GWIAZDA",
-    "MIKOLAJ",
-    "RENIFER",
-    "BOMBKA",
-    "PIERNIK",
-    "KOLEDY",
-    "SANKI"
+    "SUCZKA",
+    "ZBEREZNICA",
+    "MLECZKO",
+    "SLOD ZIAK".replace(" ", ""),
+    "CYCOLE",
+    "BRZUSZEK",
+    "KOKOS",
+    "LEXY",
+    "DORA",
+    "LIZAKI",
+    "ZLOSLIWIEC",
+    "MORZE"
 ];
 
 const directions = [
@@ -242,7 +227,17 @@ let selecting = false;
 let startCell = null;
 let endCell = null;
 let selectedCells = [];
-let solutionCells = new Set();
+
+function seededRandom() {
+    let seed = 24012026;
+
+    return function() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+    };
+}
+
+const random = seededRandom();
 
 function createBoard() {
     board = Array.from({length: SIZE}, () =>
@@ -253,14 +248,14 @@ function createBoard() {
         let placed = false;
         let attempts = 0;
 
-        while (!placed && attempts < 1000) {
+        while (!placed && attempts < 5000) {
             attempts++;
 
             const [dr, dc] =
-                directions[Math.floor(Math.random() * directions.length)];
+                directions[Math.floor(random() * directions.length)];
 
-            const r = Math.floor(Math.random() * SIZE);
-            const c = Math.floor(Math.random() * SIZE);
+            const r = Math.floor(random() * SIZE);
+            const c = Math.floor(random() * SIZE);
 
             const endR = r + dr * (word.length - 1);
             const endC = c + dc * (word.length - 1);
@@ -283,11 +278,7 @@ function createBoard() {
 
             if (canPlace) {
                 for (let i = 0; i < word.length; i++) {
-                    const rr = r + dr*i;
-                    const cc = c + dc*i;
-
-                    board[rr][cc] = word[i];
-                    solutionCells.add(`${rr}-${cc}`);
+                    board[r + dr*i][c + dc*i] = word[i];
                 }
 
                 placed = true;
@@ -299,11 +290,13 @@ function createBoard() {
         }
     });
 
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
     for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
             if (board[r][c] === "") {
                 board[r][c] =
-                    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)];
+                    alphabet[Math.floor(random() * alphabet.length)];
             }
         }
     }
@@ -325,17 +318,6 @@ function render() {
             grid.appendChild(cell);
         }
     }
-
-    const words = document.getElementById("words");
-    words.innerHTML = "";
-
-    wordList.forEach(word => {
-        const el = document.createElement("div");
-        el.className = "word";
-        el.id = "word-" + word;
-        el.textContent = word;
-        words.appendChild(el);
-    });
 }
 
 function getCell(row, col) {
@@ -361,19 +343,12 @@ function getPath(start, end) {
 
     const steps = Math.max(Math.abs(dr), Math.abs(dc));
 
-    if (steps === 0) {
-        return [start];
-    }
-
-    const stepR = Math.sign(dr);
-    const stepC = Math.sign(dc);
-
     const path = [];
 
     for (let i = 0; i <= steps; i++) {
         path.push({
-            row: start.row + stepR*i,
-            col: start.col + stepC*i
+            row: start.row + Math.sign(dr)*i,
+            col: start.col + Math.sign(dc)*i
         });
     }
 
@@ -387,6 +362,7 @@ function updateSelection() {
 
     selectedCells.forEach(pos => {
         const cell = getCell(pos.row, pos.col);
+
         if (cell && !cell.classList.contains("found")) {
             cell.classList.add("selected");
         }
@@ -449,14 +425,12 @@ document.addEventListener("pointerup", () => {
 
         selectedCells.forEach(pos => {
             const cell = getCell(pos.row, pos.col);
+
             if (cell) {
                 cell.classList.remove("selected");
                 cell.classList.add("found");
             }
         });
-
-        document.getElementById("word-" + word)
-            .classList.add("done");
 
         updateProgress();
     } else {
