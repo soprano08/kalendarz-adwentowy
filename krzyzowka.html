@@ -1,189 +1,366 @@
-<!doctype html>
+```html
+<!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Krzyżówka świąteczna</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 28px 16px;
-      font-family: system-ui, sans-serif;
-      color: #233044;
-      background: #f5f0ff;
-    }
-    main { max-width: 720px; margin: auto; }
-    h1 { text-align: center; }
-    .card {
-      background: white;
-      border-radius: 16px;
-      padding: 20px;
-      margin: 16px 0;
-      box-shadow: 0 5px 20px #34205b18;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Świąteczna krzyżówka</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 12px;
+    font-family: 'Poppins', sans-serif;
+    color: white;
+    text-align: center;
+    background:
+        radial-gradient(circle at 15% 15%, #ffffff12 2px, transparent 3px),
+        radial-gradient(circle at 85% 30%, #ffffff18 2px, transparent 3px),
+        linear-gradient(135deg, #123c32, #0b241e, #183d35);
+    background-size: 45px 45px, 65px 65px, cover;
+}
+
+main {
+    max-width: 760px;
+    margin: auto;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    color: #f0d58b;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #d6e5d9;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 24px 15px;
+    margin: 18px 0;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+}
+
+h2 {
+    font-family: 'Playfair Display', serif;
+    color: #f0d58b;
+}
+
+#grid {
+    display: grid;
+    grid-template-columns: repeat(9, 42px);
+    grid-template-rows: repeat(5, 42px);
+    gap: 4px;
+    justify-content: center;
+    margin: 25px auto;
+}
+
+.cell {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 5px;
+    background: #e9eee5;
+}
+
+.cell.open {
+    background: white;
+}
+
+.cell input {
+    width: 100%;
+    height: 100%;
+    border: 1px solid #cbd1dc;
+    border-radius: 5px;
+    text-align: center;
+    text-transform: uppercase;
+    font-family: 'Poppins', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #173c30;
+    background: #fff;
+    padding: 0;
+}
+
+.cell input:focus {
+    outline: 2px solid #e8c66c;
+    background: #fff9e8;
+}
+
+.cell input.correct {
+    background: #a6d9a9;
+    border-color: #4b9d5c;
+}
+
+.number {
+    position: absolute;
+    top: 1px;
+    left: 3px;
+    font-size: 9px;
+    color: #667085;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.questions {
+    text-align: left;
+    max-width: 480px;
+    margin: auto;
+    color: #f0eee7;
+    line-height: 1.8;
+}
+
+.questions li {
+    margin: 8px 0;
+}
+
+.vertical {
+    color: #e8c66c;
+    font-weight: 700;
+}
+
+button {
+    border: none;
+    background: #e8c66c;
+    color: #173c30;
+    font-family: inherit;
+    font-weight: 700;
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #f4d98e;
+}
+
+#message {
+    font-weight: 600;
+    color: #e8c66c;
+    margin-top: 18px;
+}
+
+#success {
+    display: none;
+    margin-top: 20px;
+    padding: 18px;
+    background: rgba(92,170,109,0.2);
+    border-radius: 15px;
+    border: 1px solid #77bd88;
+}
+
+#success h2 {
+    color: #e8d18c;
+}
+
+@media(max-width: 430px) {
     #grid {
-      display: grid;
-      grid-template-columns: repeat(7, 42px);
-      gap: 3px;
-      justify-content: center;
-      overflow-x: auto;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        grid-template-rows: repeat(5, auto);
+        gap: 3px;
+        width: 100%;
     }
+
     .cell {
-      position: relative;
-      width: 42px;
-      height: 42px;
-      border-radius: 5px;
-      background: #30394a;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
     }
-    .cell.open { background: white; }
-    input {
-      width: 100%;
-      height: 100%;
-      border: 1px solid #cbd1dc;
-      border-radius: 5px;
-      text-align: center;
-      text-transform: uppercase;
-      font-size: 20px;
-      font-weight: bold;
+
+    .cell input {
+        font-size: clamp(13px, 4vw, 19px);
     }
-    input:focus { outline: 2px solid #8b5cf6; }
-    input.correct { background: #d9f8e6; border-color: #32a66a; }
-    .number {
-      position: absolute;
-      top: 1px;
-      left: 3px;
-      font-size: 9px;
-      color: #667085;
-      pointer-events: none;
+
+    h1 {
+        font-size: 29px;
     }
-    li { margin: 8px 0; }
-    button {
-      margin-top: 12px;
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 14px;
-      background: #7650d8;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    #message { font-weight: bold; }
-  </style>
+}
+</style>
 </head>
+
 <body>
-  <main>
-    <h1>Krzyżówka świąteczna</h1>
+
+<main>
+
+    <h1>🎄 Świąteczna krzyżówka 🎄</h1>
+    <p class="subtitle">Rozwiąż wszystkie zagadki i odkryj hasło!</p>
 
     <section class="card">
-      <h2>Plansza</h2>
-      <div id="grid"></div>
-      <button id="check">Sprawdź odpowiedzi</button>
-      <p id="message" aria-live="polite"></p>
+        <h2>❄️ Plansza ❄️</h2>
+
+        <div id="grid"></div>
+
+        <button id="check">Sprawdź odpowiedzi</button>
+
+        <p id="message"></p>
+
+        <div id="success">
+            <h2>🎅 Brawo!</h2>
+            <p>Udało Ci się rozwiązać całą krzyżówkę!</p>
+            <p>Jesteś niesamowita! ❤️</p>
+        </div>
     </section>
 
     <section class="card">
-      <h2>Pytania</h2>
-      <ol>
-        <li>Spada zimą z nieba (5) — poziomo</li>
-        <li>Zielone drzewko na święta (7) — pionowo</li>
-        <li>Świeci na niebie (5) — poziomo</li>
-      </ol>
+        <h2>🎁 Pytania 🎁</h2>
+
+        <ol class="questions">
+            <li>Rybia.....? (5) — poziomo</li>
+            <li>Roślina? (4) — poziomo</li>
+            <li>Psia? (5) — poziomo</li>
+            <li>Obsrane? (5) — poziomo</li>
+            <li>...... brzuszka? (5) — poziomo</li>
+            <li class="vertical">Hasło główne (5) — pionowo</li>
+        </ol>
     </section>
-  </main>
 
-  <script>
-    // Plansza ma 7 kolumn i 7 wierszy.
-    // Hasła: ŚNIEG, CHOINKA i GWIAZDA.
-    const size = 7;
+    <p style="color:#d6e5d9;">
+        ❄️ Wesołych Świąt! ❤️
+    </p>
 
-    const words = [
-      { number: 1, row: 0, col: 1, direction: "across", answer: "SNIEG" },
-      { number: 2, row: 0, col: 3, direction: "down", answer: "CHOINKA" },
-      { number: 3, row: 4, col: 1, direction: "across", answer: "GWIAZDA" }
-    ];
+</main>
 
-    const grid = document.getElementById("grid");
-    const cells = new Map();
-    const key = (row, col) => `${row},${col}`;
+<script>
+const size = 5;
 
-    // Zaznacz pola zajęte przez hasła.
-    const openCells = new Set();
+const words = [
+    { number: 1, row: 0, col: 2, direction: "across", answer: "ŁUSKA" },
+    { number: 2, row: 1, col: 5, direction: "across", answer: "LIPA" },
+    { number: 3, row: 2, col: 4, direction: "across", answer: "ŁAPKA" },
+    { number: 4, row: 3, col: 2, direction: "across", answer: "RAJTY" },
+    { number: 5, row: 4, col: 2, direction: "across", answer: "POKAŻ" },
+    { number: 6, row: 0, col: 5, direction: "down", answer: "KLATA" }
+];
 
-    words.forEach(word => {
-      [...word.answer].forEach((letter, index) => {
-        const row = word.row + (word.direction === "down" ? index : 0);
-        const col = word.col + (word.direction === "across" ? index : 0);
+const grid = document.getElementById("grid");
+const cells = new Map();
+
+const key = (row, col) => `${row},${col}`;
+
+const openCells = new Set();
+
+words.forEach(word => {
+    [...word.answer].forEach((letter, index) => {
+        const row = word.row +
+            (word.direction === "down" ? index : 0);
+
+        const col = word.col +
+            (word.direction === "across" ? index : 0);
+
         openCells.add(key(row, col));
-      });
     });
+});
 
-    // Narysuj kratki.
-    for (let row = 0; row < size; row++) {
-      for (let col = 0; col < size; col++) {
+// Rysowanie planszy
+for (let row = 0; row < size; row++) {
+    for (let col = 0; col < 9; col++) {
+
         const box = document.createElement("div");
         box.className = "cell";
 
         if (openCells.has(key(row, col))) {
-          box.classList.add("open");
-          const input = document.createElement("input");
-          input.maxLength = 1;
-          input.autocomplete = "off";
-          input.dataset.row = row;
-          input.dataset.col = col;
+            box.classList.add("open");
 
-          input.addEventListener("input", () => {
-            input.value = input.value.slice(-1).toUpperCase();
-            input.classList.remove("correct");
-          });
+            const input = document.createElement("input");
 
-          box.appendChild(input);
-          cells.set(key(row, col), input);
+            input.maxLength = 1;
+            input.autocomplete = "off";
+            input.dataset.row = row;
+            input.dataset.col = col;
+
+            input.addEventListener("input", () => {
+                input.value = input.value.slice(-1).toUpperCase();
+                input.classList.remove("correct");
+
+                document.getElementById("message").textContent = "";
+                document.getElementById("success").style.display = "none";
+            });
+
+            box.appendChild(input);
+            cells.set(key(row, col), input);
         }
 
         grid.appendChild(box);
-      }
     }
+}
 
-    // Wstaw numery przy pierwszych polach haseł.
+// Numerowanie haseł
+words.forEach(word => {
+    const input = cells.get(key(word.row, word.col));
+
+    const number = document.createElement("span");
+    number.className = "number";
+    number.textContent = word.number;
+
+    input.parentElement.appendChild(number);
+});
+
+// Sprawdzanie odpowiedzi
+document.getElementById("check").addEventListener("click", () => {
+
+    let solved = 0;
+
     words.forEach(word => {
-      const input = cells.get(key(word.row, word.col));
-      const number = document.createElement("span");
-      number.className = "number";
-      number.textContent = word.number;
-      input.parentElement.appendChild(number);
-    });
 
-    // Sprawdź każde hasło i podświetl poprawne pola.
-    document.getElementById("check").addEventListener("click", () => {
-      let solved = 0;
-
-      words.forEach(word => {
         let correct = true;
         const inputs = [];
 
         [...word.answer].forEach((letter, index) => {
-          const row = word.row + (word.direction === "down" ? index : 0);
-          const col = word.col + (word.direction === "across" ? index : 0);
-          const input = cells.get(key(row, col));
-          inputs.push(input);
 
-          if (input.value !== letter) correct = false;
+            const row = word.row +
+                (word.direction === "down" ? index : 0);
+
+            const col = word.col +
+                (word.direction === "across" ? index : 0);
+
+            const input = cells.get(key(row, col));
+
+            inputs.push(input);
+
+            if (input.value !== letter) {
+                correct = false;
+            }
         });
 
         if (correct) {
-          solved++;
-          inputs.forEach(input => input.classList.add("correct"));
-        } else {
-          inputs.forEach(input => input.classList.remove("correct"));
-        }
-      });
+            solved++;
 
-      document.getElementById("message").textContent =
-        solved === words.length
-          ? "Brawo! Cała krzyżówka rozwiązana! 🎉"
-          : `Poprawne hasła: ${solved} z ${words.length}.`;
+            inputs.forEach(input => {
+                input.classList.add("correct");
+            });
+
+        } else {
+            inputs.forEach(input => {
+                input.classList.remove("correct");
+            });
+        }
     });
-  </script>
+
+    document.getElementById("message").textContent =
+        `Poprawne hasła: ${solved} z ${words.length}.`;
+
+    if (solved === words.length) {
+        document.getElementById("success").style.display = "block";
+        document.getElementById("message").textContent =
+            "Wszystkie odpowiedzi poprawne! 🎉";
+    }
+});
+</script>
+
 </body>
 </html>
+```
