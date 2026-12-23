@@ -20,14 +20,35 @@ body {
     font-family: 'Poppins', sans-serif;
     color: white;
     text-align: center;
-    background:
-        radial-gradient(circle at 15% 15%, #ffffff12 2px, transparent 3px),
-        radial-gradient(circle at 85% 30%, #ffffff18 2px, transparent 3px),
-        linear-gradient(135deg, #123c32, #0b241e, #183d35);
-    background-size: 45px 45px, 65px 65px, cover;
+    background: linear-gradient(135deg, #123c32, #0b241e, #183d35);
+    overflow-x: hidden;
+}
+
+#snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#snowGround {
+    position: fixed;
+    bottom: -45px;
+    left: -5%;
+    width: 110%;
+    height: 90px;
+    background: #f5f5ee;
+    border-radius: 50% 50% 0 0;
+    opacity: .9;
+    pointer-events: none;
+    z-index: 9;
 }
 
 main {
+    position: relative;
+    z-index: 2;
     max-width: 760px;
     margin: auto;
 }
@@ -72,7 +93,7 @@ h2 {
     width: 42px;
     height: 42px;
     border-radius: 5px;
-    background: #e9eee5;
+    background: #30394a;
 }
 
 .cell.open {
@@ -90,7 +111,7 @@ h2 {
     font-size: 19px;
     font-weight: 700;
     color: #173c30;
-    background: #fff;
+    background: white;
     padding: 0;
 }
 
@@ -154,17 +175,72 @@ button:hover {
     margin-top: 18px;
 }
 
-#success {
+/* PREZENT */
+
+#giftReward {
     display: none;
-    margin-top: 20px;
-    padding: 18px;
-    background: rgba(92,170,109,0.2);
-    border-radius: 15px;
-    border: 1px solid #77bd88;
+    margin: 30px auto 10px;
+    animation: giftAppear 1s ease forwards;
 }
 
-#success h2 {
-    color: #e8d18c;
+#giftReward.visible {
+    display: block;
+}
+
+.gift-title {
+    font-family: 'Playfair Display', serif;
+    color: #f0d58b;
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.gift-description {
+    color: #e4eee6;
+    margin-bottom: 15px;
+}
+
+.second-gift {
+    display: block;
+    width: 190px;
+    height: 190px;
+    padding: 0;
+    margin: 0 auto;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: transform .3s ease;
+}
+
+.second-gift:hover {
+    background: transparent;
+    transform: scale(1.08);
+}
+
+.second-gift svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.second-gift .lid {
+    transform-box: view-box;
+    transform-origin: 100px 85px;
+    transition: transform .7s ease;
+}
+
+.second-gift.open .lid {
+    transform: translateY(-45px) rotate(-18deg);
+}
+
+@keyframes giftAppear {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(.8);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 @media(max-width: 430px) {
@@ -194,28 +270,86 @@ button:hover {
 
 <body>
 
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="snowGround" aria-hidden="true"></div>
+
 <main>
 
     <h1>🎄 Świąteczna krzyżówka 🎄</h1>
     <p class="subtitle">Rozwiąż wszystkie zagadki i odkryj hasło!</p>
 
     <section class="card">
+
         <h2>❄️ Plansza ❄️</h2>
 
         <div id="grid"></div>
 
         <button id="check">Sprawdź odpowiedzi</button>
 
-        <p id="message"></p>
+        <p id="message" aria-live="polite"></p>
 
-        <div id="success">
-            <h2>🎅 Brawo!</h2>
-            <p>Udało Ci się rozwiązać całą krzyżówkę!</p>
-            <p>Jesteś niesamowita! ❤️</p>
+        <div id="giftReward">
+
+            <h2 class="gift-title">🎅 Brawo!</h2>
+
+            <p class="gift-description">
+                Udało Ci się rozwiązać krzyżówkę!<br>
+                Czeka na Ciebie kolejna niespodzianka ❤️
+            </p>
+
+            <button class="second-gift" id="secondGift"
+                type="button" aria-label="Otwórz prezent">
+
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+
+                    <ellipse cx="100" cy="174" rx="58" ry="9"
+                        fill="#07120d" opacity=".25"/>
+
+                    <path d="M50 88h100v76a8 8 0 0 1-8 8H58a8 8 0 0 1-8-8V88Z"
+                        fill="#315d46"/>
+
+                    <path d="M50 88h100v14H50z"
+                        fill="#3c7053"/>
+
+                    <path d="M91 88h18v84H91z"
+                        fill="#d8bd83"/>
+
+                    <path d="M94 88h12v84H94z"
+                        fill="#f0d89b"/>
+
+                    <g class="lid">
+
+                        <path d="M40 72h120v23H40z"
+                            fill="#497b5e"/>
+
+                        <path d="M91 72h18v23H91z"
+                            fill="#f0d89b"/>
+
+                        <path d="M99 74C76 68 74 52 84 50c8-2 14 9 16 22Z"
+                            fill="#d8bd83"/>
+
+                        <path d="M101 74c23-6 25-22 15-24-8-2-14 9-16 22Z"
+                            fill="#f0d89b"/>
+
+                        <circle cx="100" cy="73" r="6"
+                            fill="#bd9a5b"/>
+
+                    </g>
+
+                </svg>
+
+            </button>
+
+            <p style="color:#e8c66c;font-size:13px;">
+                Kliknij prezent, aby otworzyć niespodziankę
+            </p>
+
         </div>
+
     </section>
 
     <section class="card">
+
         <h2>🎁 Pytania 🎁</h2>
 
         <ol class="questions">
@@ -226,6 +360,7 @@ button:hover {
             <li>...... brzuszka? (5) — poziomo</li>
             <li class="vertical">Hasło główne (5) — pionowo</li>
         </ol>
+
     </section>
 
     <p style="color:#d6e5d9;">
@@ -235,7 +370,83 @@ button:hover {
 </main>
 
 <script>
-const size = 5;
+
+// ŚNIEG
+
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+
+let flakes = [];
+let width = 0;
+let height = 0;
+
+function resizeSnow() {
+
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width * pixelRatio;
+    canvas.height = height * pixelRatio;
+
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+    const count = Math.min(140, Math.floor(width / 8));
+
+    flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 2.2 + 0.7,
+        speed: Math.random() * 0.8 + 0.35,
+        drift: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.55 + 0.2
+    }));
+}
+
+function drawSnow() {
+
+    ctx.clearRect(0, 0, width, height);
+
+    for (const flake of flakes) {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            flake.x,
+            flake.y,
+            flake.radius,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            `rgba(255, 250, 240, ${flake.opacity})`;
+
+        ctx.fill();
+
+        flake.y += flake.speed;
+        flake.x += flake.drift;
+
+        if (flake.y > height + 5) {
+            flake.y = -5;
+            flake.x = Math.random() * width;
+        }
+
+        if (flake.x < -5) flake.x = width + 5;
+        if (flake.x > width + 5) flake.x = -5;
+    }
+
+    requestAnimationFrame(drawSnow);
+}
+
+resizeSnow();
+drawSnow();
+
+window.addEventListener("resize", resizeSnow);
+
+
+// KRZYŻÓWKA
 
 const words = [
     { number: 1, row: 0, col: 2, direction: "across", answer: "ŁUSKA" },
@@ -254,7 +465,9 @@ const key = (row, col) => `${row},${col}`;
 const openCells = new Set();
 
 words.forEach(word => {
+
     [...word.answer].forEach((letter, index) => {
+
         const row = word.row +
             (word.direction === "down" ? index : 0);
 
@@ -265,32 +478,35 @@ words.forEach(word => {
     });
 });
 
-// Rysowanie planszy
-for (let row = 0; row < size; row++) {
+// RYSOWANIE PLANSZY
+
+for (let row = 0; row < 5; row++) {
+
     for (let col = 0; col < 9; col++) {
 
         const box = document.createElement("div");
         box.className = "cell";
 
         if (openCells.has(key(row, col))) {
+
             box.classList.add("open");
 
             const input = document.createElement("input");
 
             input.maxLength = 1;
             input.autocomplete = "off";
-            input.dataset.row = row;
-            input.dataset.col = col;
 
             input.addEventListener("input", () => {
+
                 input.value = input.value.slice(-1).toUpperCase();
+
                 input.classList.remove("correct");
 
                 document.getElementById("message").textContent = "";
-                document.getElementById("success").style.display = "none";
             });
 
             box.appendChild(input);
+
             cells.set(key(row, col), input);
         }
 
@@ -298,18 +514,23 @@ for (let row = 0; row < size; row++) {
     }
 }
 
-// Numerowanie haseł
+// NUMERY HASEŁ
+
 words.forEach(word => {
+
     const input = cells.get(key(word.row, word.col));
 
     const number = document.createElement("span");
+
     number.className = "number";
     number.textContent = word.number;
 
     input.parentElement.appendChild(number);
 });
 
-// Sprawdzanie odpowiedzi
+
+// SPRAWDZANIE ODPOWIEDZI
+
 document.getElementById("check").addEventListener("click", () => {
 
     let solved = 0;
@@ -337,6 +558,7 @@ document.getElementById("check").addEventListener("click", () => {
         });
 
         if (correct) {
+
             solved++;
 
             inputs.forEach(input => {
@@ -344,6 +566,7 @@ document.getElementById("check").addEventListener("click", () => {
             });
 
         } else {
+
             inputs.forEach(input => {
                 input.classList.remove("correct");
             });
@@ -354,12 +577,34 @@ document.getElementById("check").addEventListener("click", () => {
         `Poprawne hasła: ${solved} z ${words.length}.`;
 
     if (solved === words.length) {
-        document.getElementById("success").style.display = "block";
+
         document.getElementById("message").textContent =
             "Wszystkie odpowiedzi poprawne! 🎉";
+
+        document.getElementById("giftReward").classList.add("visible");
     }
 });
+
+
+// OTWIERANIE PREZENTU
+
+document.getElementById("secondGift").addEventListener("click", () => {
+
+    const gift = document.getElementById("secondGift");
+
+    gift.classList.add("open");
+    gift.disabled = true;
+
+    setTimeout(() => {
+        window.location.href =
+            "https://soprano08.github.io/kalendarz-adwentowy/wykreslanka.html";
+    }, 750);
+
+});
+
 </script>
+
+<script src="blokada.js" defer></script>
 
 </body>
 </html>
