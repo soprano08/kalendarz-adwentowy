@@ -193,13 +193,16 @@ button {
             <p>Gratulacje, świąteczna mistrzyni! ❤️</p>
         </div>
 
-        <button onclick="location.reload()">Zagraj ponownie</button>
+        <button onclick="resetGame()">Zagraj ponownie</button>
 
     </div>
 </div>
 
 <script>
 const SIZE = 15;
+
+// Unikalny klucz zapisu tej wykreślanki
+const STORAGE_KEY = "swiateczna_wykreslanka_postep_v1";
 
 const wordList = [
     "SUCZKA",
@@ -302,6 +305,34 @@ function createBoard() {
     }
 }
 
+// ZAPIS POSTĘPU
+function saveProgress() {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify([...found])
+    );
+}
+
+// WCZYTYWANIE POSTĘPU
+function loadProgress() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) return;
+
+        const parsed = JSON.parse(saved);
+
+        if (!Array.isArray(parsed)) return;
+
+        found = new Set(
+            parsed.filter(word => wordList.includes(word))
+        );
+
+    } catch (error) {
+        found = new Set();
+    }
+}
+
 function render() {
     const grid = document.getElementById("grid");
     grid.innerHTML = "";
@@ -316,6 +347,55 @@ function render() {
             cell.dataset.col = c;
 
             grid.appendChild(cell);
+        }
+    }
+
+    // Odtworzenie wszystkich znalezionych słów
+    restoreFoundCells();
+}
+
+function restoreFoundCells() {
+    found.forEach(word => {
+        findWordOnBoard(word);
+    });
+}
+
+function findWordOnBoard(word) {
+    for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+            for (const [dr, dc] of directions) {
+
+                let matches = true;
+                const positions = [];
+
+                for (let i = 0; i < word.length; i++) {
+                    const nr = r + dr * i;
+                    const nc = c + dc * i;
+
+                    if (
+                        nr < 0 || nr >= SIZE ||
+                        nc < 0 || nc >= SIZE ||
+                        board[nr][nc] !== word[i]
+                    ) {
+                        matches = false;
+                        break;
+                    }
+
+                    positions.push({row: nr, col: nc});
+                }
+
+                if (matches) {
+                    positions.forEach(pos => {
+                        const cell = getCell(pos.row, pos.col);
+
+                        if (cell) {
+                            cell.classList.add("found");
+                        }
+                    });
+
+                    return;
+                }
+            }
         }
     }
 }
@@ -432,7 +512,11 @@ document.addEventListener("pointerup", () => {
             }
         });
 
+        // Zapis po każdym znalezionym słowie
+        saveProgress();
+
         updateProgress();
+
     } else {
         clearSelection();
     }
@@ -454,11 +538,34 @@ function updateProgress() {
 
     if (count === total) {
         document.getElementById("success").style.display = "block";
+    } else {
+        document.getElementById("success").style.display = "none";
     }
 }
 
+// RESET GRY
+function resetGame() {
+    localStorage.removeItem(STORAGE_KEY);
+
+    found.clear();
+
+    // Nowa plansza z tym samym układem
+    // (odświeżenie i reset zachowują układ liter)
+    selecting = false;
+    startCell = null;
+    endCell = null;
+    selectedCells = [];
+
+    render();
+    updateProgress();
+}
+
+// START GRY
 createBoard();
+loadProgress();
 render();
+updateProgress();
+
 </script>
 
 </body>
